@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react'
+import React, { useEffect, useState, useCallback, useRef } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import { toast } from 'react-hot-toast'
 import Spinner from '../Spinner/Spinner'
@@ -29,10 +29,19 @@ export default function JobsList({ user }) {
   const [payingJob, setPayingJob] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [toDelete, setToDelete] = useState(null)
-  const [filterText, setFilterText] = useState('')
   const [filterBandId, setFilterBandId] = useState('')
+  const [filterOpen, setFilterOpen] = useState(false)
+  const filterRef = useRef(null)
 
   useEffect(() => { loadJobs() }, [loadJobs])
+
+  useEffect(() => {
+    function onDocClick(e) {
+      if (filterRef.current && !filterRef.current.contains(e.target)) setFilterOpen(false)
+    }
+    document.addEventListener('click', onDocClick)
+    return () => document.removeEventListener('click', onDocClick)
+  }, [])
 
   function formatAmount(value, currency) {
     if (value === null || value === undefined || value === '') return '—'
@@ -54,6 +63,17 @@ export default function JobsList({ user }) {
     return status
   }
 
+  const uniqueBands = [...new Map(jobs.map(j => [j.band_id, j.bands?.name || `Band ${j.band_id}`])).values()].map(name => ({
+    name,
+    id: jobs.find(j => (j.bands?.name || `Band ${j.band_id}`) === name)?.band_id,
+  }))
+
+  function selectedBandName() {
+    if (!filterBandId) return 'Todas las bandas'
+    const band = uniqueBands.find(b => String(b.id) === String(filterBandId))
+    return band?.name || 'Todas las bandas'
+  }
+
   return (
     <div className="jobs-root">
       <div className="jobs-header">
@@ -62,14 +82,43 @@ export default function JobsList({ user }) {
       </div>
 
       <div className="jobs-controls" style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
-        <select value={filterBandId} onChange={(e) => setFilterBandId(e.target.value)} style={{ padding: 8, borderRadius: 6, border: '1px solid rgba(0,0,0,0.06)', width: '100%' }}>
-          <option value="">Todas las bandas</option>
-          {[...new Map(jobs.map(j => [j.band_id, j.bands?.name || `Band ${j.band_id}`])).values()].map((name, idx) => {
-            const bid = jobs.find(j => (j.bands?.name || `Band ${j.band_id}`) === name)?.band_id
-            return <option key={bid} value={bid}>{name}</option>
-          })}
-        </select>
-        <input placeholder="Buscar trabajos..." value={filterText} onChange={(e) => setFilterText(e.target.value)} style={{ padding: 8, borderRadius: 6, border: '1px solid rgba(0,0,0,0.06)', width: '100%' }} />
+        <div className="jobs-filter" ref={filterRef}>
+          <button
+            type="button"
+            className={`jobs-filter-select ${filterOpen ? 'open' : ''}`}
+            onClick={() => setFilterOpen(s => !s)}
+            aria-haspopup="listbox"
+            aria-expanded={filterOpen}
+          >
+            <span>{selectedBandName()}</span>
+            <span className="jobs-filter-chevron">▾</span>
+          </button>
+          {filterOpen && (
+            <div className="jobs-filter-menu" role="listbox">
+              <button
+                type="button"
+                role="option"
+                aria-selected={filterBandId === ''}
+                className={`jobs-filter-item ${filterBandId === '' ? 'selected' : ''}`}
+                onClick={() => { setFilterBandId(''); setFilterOpen(false) }}
+              >
+                Todas las bandas
+              </button>
+              {uniqueBands.map(b => (
+                <button
+                  type="button"
+                  role="option"
+                  key={b.id}
+                  aria-selected={String(filterBandId) === String(b.id)}
+                  className={`jobs-filter-item ${String(filterBandId) === String(b.id) ? 'selected' : ''}`}
+                  onClick={() => { setFilterBandId(b.id); setFilterOpen(false) }}
+                >
+                  {b.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {editing ? (
@@ -85,12 +134,7 @@ export default function JobsList({ user }) {
             <div className="jobs-empty">No hay trabajos</div>
           ) : (
             <ul className="jobs-list">
-              {jobs.filter(j => {
-                if (filterBandId && String(j.band_id) !== String(filterBandId)) return false
-                if (!filterText) return true
-                const q = filterText.toLowerCase()
-                return String(j.job || '').toLowerCase().includes(q) || (j.bands?.name || '').toLowerCase().includes(q)
-              }).map((j) => (
+              {jobs.filter(j => !filterBandId || String(j.band_id) === String(filterBandId)).map((j) => (
                 <li key={j.id} className="job-row">
                   <div className="job-main">
                     <div className="job-title">{j.job} <span className="job-status">{mapStatus(j.work_status)}</span></div>

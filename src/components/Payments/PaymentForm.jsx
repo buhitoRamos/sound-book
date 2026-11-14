@@ -170,7 +170,7 @@ export default function PaymentForm({ initial = null, jobs = [], onSaved, onCanc
         </label>
       </div>
 
-      <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+      <div className="money-row" style={{ marginBottom: 8 }}>
         <select value={currency} onChange={e => setCurrency(e.target.value)}>
           <option value="ars">$</option>
           <option value="usd">u$s</option>

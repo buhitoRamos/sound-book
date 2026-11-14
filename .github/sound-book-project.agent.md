@@ -28,7 +28,7 @@ Documento de referencia para trabajar en este repositorio. Mantenerlo breve y ba
 ## Convenciones visuales y de código
 
 - La interfaz y los mensajes visibles están en español.
-- La base visual global está en `src/index.css`: fondo oscuro, variables CSS compartidas y reglas responsive/táctiles.
+- La base visual global está en `src/index.css`: fondo oscuro, variables CSS compartidas y reglas responsive/táctiles. `:root` define `--bg`, `--card`, `--text`, `--muted`, `--radius` y `--statusbar-height`; los componentes pueden consumirlos, y `--card` es el fondo estándar para tarjetas, modales y menús desplegables.
 - Los componentes normalmente importan una hoja CSS adyacente con estilos de su propia pantalla o función. Revisa las hojas CSS cercanas antes de cambiar diseño.
 - Los componentes son funciones React con hooks; las pruebas cubren componentes y flujos en archivos `*.test.*` bajo `src/tests/`.
 - Mantén las convenciones del área que modificas, incluso si otros archivos usan variantes distintas. No hagas una refactorización de estilo global como parte de una tarea localizada.

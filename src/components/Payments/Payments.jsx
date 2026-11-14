@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import Spinner from '../Spinner/Spinner'
 import { toast } from 'react-hot-toast'
@@ -17,6 +17,17 @@ export default function Payments({ user }) {
 
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
+
+  const [bandFilterOpen, setBandFilterOpen] = useState(false)
+  const bandFilterRef = useRef(null)
+
+  useEffect(() => {
+    function onDocClick(e) {
+      if (bandFilterRef.current && !bandFilterRef.current.contains(e.target)) setBandFilterOpen(false)
+    }
+    document.addEventListener('click', onDocClick)
+    return () => document.removeEventListener('click', onDocClick)
+  }, [])
 
   useEffect(() => { loadBands(); loadJobs(); loadPayments() }, [])
 
@@ -95,13 +106,52 @@ export default function Payments({ user }) {
 
   const [searchText, setSearchText] = useState('')
 
+  function selectedBandName() {
+    if (!selectedBand) return 'Todas las bandas'
+    const band = bands.find(b => String(b.id) === String(selectedBand))
+    return band?.name || 'Todas las bandas'
+  }
+
   return (
     <div className="payments-root">
       <div className="payments-controls">
-        <select value={selectedBand} onChange={e => { setSelectedBand(e.target.value); setSelectedJob('') }}>
-          <option value="">Todas las bandas</option>
-          {bands.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-        </select>
+        <div className="band-filter" ref={bandFilterRef}>
+          <button
+            type="button"
+            className={`band-filter-trigger ${bandFilterOpen ? 'open' : ''}`}
+            onClick={() => setBandFilterOpen(s => !s)}
+            aria-haspopup="listbox"
+            aria-expanded={bandFilterOpen}
+          >
+            <span>{selectedBandName()}</span>
+            <span className="band-filter-chevron">▾</span>
+          </button>
+          {bandFilterOpen && (
+            <div className="band-filter-menu" role="listbox">
+              <button
+                type="button"
+                role="option"
+                aria-selected={selectedBand === ''}
+                className={`band-filter-item ${selectedBand === '' ? 'selected' : ''}`}
+                onClick={() => { setSelectedBand(''); setSelectedJob(''); setBandFilterOpen(false) }}
+              >
+                Todas las bandas
+              </button>
+              {bands.map(b => (
+                <button
+                  type="button"
+                  role="option"
+                  key={b.id}
+                  aria-selected={String(selectedBand) === String(b.id)}
+                  className={`band-filter-item ${String(selectedBand) === String(b.id) ? 'selected' : ''}`}
+                  onClick={() => { setSelectedBand(b.id); setSelectedJob(''); setBandFilterOpen(false) }}
+                >
+                  {b.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {loading ? <div className="payments-loading"><Spinner message="Cargando pagos..." /></div> : (

@@ -108,7 +108,7 @@ describe('JobsList', () => {
     })
   })
 
-  it('renders filter controls', async () => {
+  it('renders band filter select', async () => {
     mockSelect.mockReturnValue({
       eq: mockEq.mockReturnValue({
         order: mockOrder.mockResolvedValue({ data: [], error: null }),
@@ -118,7 +118,7 @@ describe('JobsList', () => {
     render(<JobsList user={{ id: 1 }} />)
 
     await waitFor(() => {
-      expect(screen.getByPlaceholderText(/buscar trabajos/i)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /todas las bandas/i })).toBeInTheDocument()
     })
   })
 })

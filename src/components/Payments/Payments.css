@@ -2,7 +2,7 @@
 
 .payments-controls {
   display: grid;
-  grid-template-columns: 1fr 2fr auto;
+  grid-template-columns: 1fr;
   gap: 12px;
   align-items: center;
   margin-bottom: 20px;
@@ -20,7 +20,6 @@
   align-items: center;
 }
 
-.payments-controls select,
 .payments-controls input[type="search"] {
   padding: 10px 14px;
   border-radius: 8px;
@@ -35,11 +34,21 @@
   width: 100%;
 }
 
-.payments-controls select:focus,
 .payments-controls input[type="search"]:focus {
   border-color: rgba(59,130,246,0.9);
   box-shadow: 0 6px 24px rgba(59,130,246,0.06);
 }
+
+/* Band filter: botón grande + panel desplegable superpuesto a la lista (estilo modal) */
+.band-filter{position:relative}
+.band-filter-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:8px;border:1px solid rgba(15,23,42,0.06);background-color:#fff;color:inherit;font-size:0.95rem;cursor:pointer;transition:box-shadow 0.12s, border-color 0.12s}
+.band-filter-trigger.open,.band-filter-trigger:focus-visible{border-color:rgba(59,130,246,0.9);box-shadow:0 6px 24px rgba(59,130,246,0.06);outline:none}
+.band-filter-chevron{color:rgba(15,23,42,0.5);font-size:0.8rem;transition:transform 160ms ease}
+.band-filter-trigger.open .band-filter-chevron{transform:rotate(180deg)}
+.band-filter-menu{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:1500;background:var(--card);border:1px solid rgba(0,0,0,0.06);border-radius:10px;padding:8px;box-shadow:0 12px 30px rgba(2,6,23,0.45);max-height:320px;overflow-y:auto}
+.band-filter-item{display:block;width:100%;text-align:left;padding:12px;border:0;border-radius:8px;background:transparent;color:var(--text);font-weight:600;cursor:pointer}
+.band-filter-item:hover{background:rgba(255,255,255,0.05)}
+.band-filter-item.selected{background:rgba(59,130,246,0.18)}
 
 .payments-controls .actions { display:flex; gap:8px }
 .payments-controls .actions .btn { padding: 8px 14px; border-radius:8px }
@@ -62,7 +71,10 @@
 .payments-table { width:100%; border-collapse: collapse }
 .payments-table th, .payments-table td { padding:8px; border-bottom:1px solid rgba(0,0,0,0.06) }
 .payments-loading { padding: 16px }
-.payment-form input, .payment-form select { padding:8px; border-radius:6px; border:1px solid rgba(0,0,0,0.08) }
+.payment-form input, .payment-form select { padding:8px; border-radius:6px; border:1px solid rgba(0,0,0,0.06); background:var(--card); color:var(--text) }
+.payment-form select { min-width:84px }
+.payment-form .money-row { display:flex; gap:8px; align-items:center }
+.payment-form .money-row input { flex:1 }
 .btn { background: var(--accent); color: white; padding:8px 12px; border-radius:6px; border:none }
 .btn.secondary { background: #ddd; color: #222 }
 

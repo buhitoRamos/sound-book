@@ -2,16 +2,20 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import Payments from '../components/Payments/Payments'
 
-// Mock supabase
-vi.mock('../lib/supabaseClient', () => ({
-  supabase: {
-    from: vi.fn(() => ({
-      select: vi.fn(() => ({
-        eq: vi.fn(() => Promise.resolve({ data: [], error: null })),
-      })),
-    })),
-  },
-}))
+// Mock supabase — bandas y pagos por usuario
+vi.mock('../lib/supabaseClient', () => {
+  const chain = () => {
+    const state = {}
+    state.select = vi.fn(() => state)
+    state.eq = vi.fn(() => Promise.resolve({ data: [], error: null }))
+    return state
+  }
+  return {
+    supabase: {
+      from: vi.fn(() => chain()),
+    },
+  }
+})
 
 vi.mock('react-hot-toast', () => ({
   toast: { success: vi.fn(), error: vi.fn() },
@@ -50,7 +54,7 @@ describe('Payments', () => {
     render(<Payments user={{ id: 1 }} />)
 
     await waitFor(() => {
-      expect(screen.getByRole('combobox')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /todas las bandas/i })).toBeInTheDocument()
     })
   })
 
@@ -58,9 +62,51 @@ describe('Payments', () => {
     render(<Payments user={{ id: 1 }} />)
 
     await waitFor(() => {
-      const select = screen.getByRole('combobox')
-      expect(select).toBeInTheDocument()
-      expect(screen.getByText(/todas las bandas/i)).toBeInTheDocument()
+      const trigger = screen.getByRole('button', { name: /todas las bandas/i })
+      expect(trigger).toBeInTheDocument()
+      expect(trigger).toHaveAttribute('aria-expanded', 'false')
     })
+  })
+
+  it('opens the band filter menu below the trigger, overlaying the list', async () => {
+    render(<Payments user={{ id: 1 }} />)
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /todas las bandas/i })).toBeInTheDocument()
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /todas las bandas/i }))
+
+    const menu = screen.getByRole('listbox')
+    expect(menu).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /todas las bandas/i }).parentNode.querySelector('.band-filter-menu')).toBe(menu)
+  })
+
+  it('closes the band filter menu when an option is selected', async () => {
+    render(<Payments user={{ id: 1 }} />)
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /todas las bandas/i })).toBeInTheDocument()
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /todas las bandas/i }))
+    expect(screen.getByRole('listbox')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('option', { name: /todas las bandas/i }))
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+  })
+
+  it('closes the band filter menu when clicking outside', async () => {
+    render(<Payments user={{ id: 1 }} />)
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /todas las bandas/i })).toBeInTheDocument()
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /todas las bandas/i }))
+    expect(screen.getByRole('listbox')).toBeInTheDocument()
+
+    fireEvent.click(document.body)
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
   })
 })
