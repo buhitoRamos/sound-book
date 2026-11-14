@@ -33,7 +33,7 @@
 .jobs-form textarea{width:100%;padding:8px;border-radius:6px;border:1px solid rgba(0,0,0,0.06);min-height:88px}
 .jobs-form .money-row{display:flex;gap:8px;align-items:center}
 .jobs-form select{padding:8px;border-radius:6px;border:1px solid rgba(0,0,0,0.06);background:var(--card);color:var(--text);min-width:84px}
-.jobs-form input{padding:8px;border-radius:6px;border:1px solid rgba(0,0,0,0.06);background:var(--card);color:var(--text)}
+.jobs-form input{padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:var(--text)}
 
 @media (max-width:720px){
   .jobs-form{grid-template-columns:1fr;}
@@ -42,3 +42,16 @@
 
 .job-payment{color:var(--text);font-weight:700}
 .job-debt{color:#c62828;font-weight:800;margin-top:6px}
+
+/* Calendar section (JobsForm) */
+.calendar-section{border-top:1px solid rgba(0,0,0,0.1);padding-top:16px;margin-top:16px}
+.calendar-section-title{display:block;font-size:12px;margin-bottom:8px;font-weight:600;color:#1e293b}
+.calendar-row{display:flex;gap:8px;margin-bottom:12px}
+.calendar-field{flex:1;min-width:0}
+.calendar-field-label{display:block;font-size:11px;margin-bottom:4px;color:#64748b}
+.calendar-field input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(0,0,0,0.1);font-size:14px;background:white;color:#1e293b;font-family:system-ui, -apple-system, sans-serif;box-sizing:border-box;max-width:100%}
+
+@media (max-width:480px){
+  .calendar-row{flex-direction:column}
+  .calendar-field{flex:1 1 auto}
+}

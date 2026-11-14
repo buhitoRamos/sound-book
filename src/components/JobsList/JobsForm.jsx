@@ -221,65 +221,35 @@ export default function JobsForm({ initial = null, onSaved, onCancel, SpinnerCom
       </div>
 
       {user?.role === 'google' && (
-        <div style={{ borderTop: '1px solid rgba(0,0,0,0.1)', paddingTop: 16, marginTop: 16 }}>
-          <label style={{ display: 'block', fontSize: 12, marginBottom: 8, fontWeight: 600, color: '#1e293b' }}>📅 Agregar al Google Calendar</label>
-          <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-          <div style={{ flex: 1 }}>
-            <label style={{ display: 'block', fontSize: 11, marginBottom: 4, color: '#64748b' }}>Fecha</label>
-            <input
-              type="date"
-              value={eventDate}
-              onChange={(e) => setEventDate(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '10px 12px',
-                borderRadius: '8px',
-                border: '1px solid rgba(0,0,0,0.1)',
-                fontSize: '14px',
-                background: 'white',
-                color: '#1e293b',
-                fontFamily: 'system-ui, -apple-system, sans-serif'
-              }}
-            />
+        <div className="calendar-section">
+          <label className="calendar-section-title">📅 Agregar al Google Calendar</label>
+          <div className="calendar-row">
+            <div className="calendar-field">
+              <label className="calendar-field-label">Fecha</label>
+              <input
+                type="date"
+                value={eventDate}
+                onChange={(e) => setEventDate(e.target.value)}
+              />
+            </div>
+            <div className="calendar-field">
+              <label className="calendar-field-label">Hora Inicio</label>
+              <input
+                type="time"
+                value={eventTime}
+                onChange={(e) => setEventTime(e.target.value)}
+              />
+            </div>
+            <div className="calendar-field">
+              <label className="calendar-field-label">Hora Fin</label>
+              <input
+                type="time"
+                value={eventEndTime}
+                onChange={(e) => setEventEndTime(e.target.value)}
+              />
+            </div>
           </div>
-          <div style={{ flex: 1 }}>
-            <label style={{ display: 'block', fontSize: 11, marginBottom: 4, color: '#64748b' }}>Hora Inicio</label>
-            <input
-              type="time"
-              value={eventTime}
-              onChange={(e) => setEventTime(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '10px 12px',
-                borderRadius: '8px',
-                border: '1px solid rgba(0,0,0,0.1)',
-                fontSize: '14px',
-                background: 'white',
-                color: '#1e293b',
-                fontFamily: 'system-ui, -apple-system, sans-serif'
-              }}
-            />
-          </div>
-          <div style={{ flex: 1 }}>
-            <label style={{ display: 'block', fontSize: 11, marginBottom: 4, color: '#64748b' }}>Hora Fin</label>
-            <input
-              type="time"
-              value={eventEndTime}
-              onChange={(e) => setEventEndTime(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '10px 12px',
-                borderRadius: '8px',
-                border: '1px solid rgba(0,0,0,0.1)',
-                fontSize: '14px',
-                background: 'white',
-                color: '#1e293b',
-                fontFamily: 'system-ui, -apple-system, sans-serif'
-              }}
-            />
-          </div>
-        </div>
-        <button
+          <button
           type="button"
           className="btn secondary"
           onClick={handleAddToCalendar}
