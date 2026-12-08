@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { sendSupportMessage, uploadPaymentReceipt } from '../../lib/supportChat'
+import { sendSupportMessage, uploadPaymentReceipt, checkAccountStatus } from '../../lib/supportChat'
 import './SupportChat.css'
+
+const SUSPENDED_NOTICE =
+  '⚠️ Tu cuenta está suspendida por falta de pago.\n\nPara reactivarla:\n1️⃣ Transferí el importe de tu plan al alias martin.g.lopez\n2️⃣ Adjuntá el comprobante acá mismo con el botón 📎\n\nEn cuanto lo verifique el administrador te reactivamos la cuenta. ¡Gracias! 🦉'
 
 export default function SupportChat({ user, open, onOpen, onClose }) {
   const [messages, setMessages] = useState([])
@@ -15,6 +18,36 @@ export default function SupportChat({ user, open, onOpen, onClose }) {
   useEffect(() => {
     if (open) inputRef.current?.focus()
   }, [open])
+
+  // Cuenta suspendida: abrir el chat solo y mostrar el aviso fijo de pago
+  useEffect(() => {
+    let cancelled = false
+    const check = async () => {
+      try {
+        if (!userEmail) return
+        let suspended = false
+        try {
+          const st = await checkAccountStatus(userEmail)
+          suspended = st === true || st?.suspended === true
+        } catch {
+          return
+        }
+        if (!cancelled && suspended) {
+          if (onOpen) onOpen()
+          setMessages((current) => {
+            if (current.some((m) => m.suspendedNotice)) return current
+            return [...current, { role: 'assistant', content: SUSPENDED_NOTICE, suspendedNotice: true }]
+          })
+        }
+      } catch {
+        /* sin conexión: no bloquear el chat */
+      }
+    }
+    check()
+    return () => {
+      cancelled = true
+    }
+  }, [userEmail])
 
   useEffect(() => {
     if (messagesRef.current) {
@@ -50,15 +83,16 @@ export default function SupportChat({ user, open, onOpen, onClose }) {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file || sending) return
-    if (!userEmail) {
-      setError('Iniciá sesión para enviar un comprobante de pago.')
+    const email = (userEmail || '').trim()
+    if (!email) {
+      setError('No pudimos identificar tu cuenta. Cerrá sesión, volvé a entrar con tu email y probá otra vez.')
       return
     }
 
     setError('')
     setSending(true)
     try {
-      await uploadPaymentReceipt(userEmail, file)
+      await uploadPaymentReceipt(email, file)
       setMessages((current) => [
         ...current,
         { role: 'user', content: `📎 Comprobante adjunto: ${file.name}` },
@@ -145,8 +179,14 @@ export default function SupportChat({ user, open, onOpen, onClose }) {
             <button
               type="button"
               className="support-chat-attach"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={sending || !userEmail}
+              onClick={() => {
+                if (!(userEmail || '').trim()) {
+                  setError('No pudimos identificar tu cuenta. Cerrá sesión, volvé a entrar con tu email y probá otra vez.')
+                  return
+                }
+                fileInputRef.current?.click()
+              }}
+              disabled={sending}
               title="Adjuntar comprobante PDF, JPG o PNG"
               aria-label="Adjuntar comprobante"
             >

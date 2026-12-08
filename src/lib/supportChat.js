@@ -117,3 +117,33 @@ export function fetchMembershipStatus(userEmail) {
 export function uploadPaymentReceipt(userEmail, file) {
   return postPaymentAction({ action: 'payment_receipt', userEmail, file })
 }
+
+export async function checkAccountStatus(userEmail) {
+  const supportChatUrl = import.meta.env.VITE_SUPPORT_CHAT_URL?.trim()
+  const publicKey = import.meta.env.VITE_SUPPORT_CHAT_PUBLIC_KEY?.trim()
+  if (!supportChatUrl || !publicKey) return { suspended: false }
+
+  const headers = { 'Content-Type': 'application/json' }
+  headers.apikey = publicKey
+  headers.Authorization = `Bearer ${publicKey}`
+
+  let response
+  try {
+    response = await fetch(supportChatUrl, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        app: 'sound-book',
+        action: 'account_status',
+        user_email: userEmail,
+      }),
+    })
+  } catch {
+    return { suspended: false }
+  }
+  try {
+    return await response.json()
+  } catch {
+    return { suspended: false }
+  }
+}
