@@ -21,6 +21,7 @@ Documento de referencia para trabajar en este repositorio. Mantenerlo breve y ba
 
 - `src/App.jsx` monta el widget global `src/components/SupportChat/SupportChat.jsx`; está disponible desde la pantalla de inicio de sesión, el botón flotante y el menú de usuario.
 - El cliente `src/lib/supportChat.js` envía un `POST` JSON a `VITE_SUPPORT_CHAT_URL`, con `app: "sound-book"`, el historial reciente `messages` (`role` user/assistant y `content`) y `user_email` opcional.
+- El envío del comprobante de pago (acción `payment_receipt`, multipart con `file`) siempre se reenvía a Telegram aunque el identificador de la cuenta no sea un email o no esté disponible: `user_email` se adjunta solo si existe, sin bloquear el envío.
 - La función compartida requiere la clave anónima pública de su proyecto Supabase central, distinta de la clave de la base propia de Sound-Book. Se configura mediante `VITE_SUPPORT_CHAT_PUBLIC_KEY` y se envía como `apikey` y `Authorization: Bearer`; la URL se configura mediante `VITE_SUPPORT_CHAT_URL`.
 - No incluir claves service-role ni otros secretos en el cliente. `.env.local` está excluido de Git; producción requiere configurar esas variables en el hosting.
 - El widget informa errores de configuración, red y HTTP; solo muestra respuestas devueltas por el servicio.

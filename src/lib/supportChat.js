@@ -84,11 +84,11 @@ async function postPaymentAction({ action, userEmail, file }) {
     body = new FormData()
     body.set('action', action)
     body.set('app', 'sound-book')
-    body.set('user_email', userEmail)
+    if (userEmail) body.set('user_email', userEmail)
     body.set('file', file)
   } else {
     headers['Content-Type'] = 'application/json'
-    body = JSON.stringify({ action, app: 'sound-book', user_email: userEmail })
+    body = JSON.stringify({ action, app: 'sound-book', ...(userEmail ? { user_email: userEmail } : {}) })
   }
 
   let response
@@ -115,7 +115,7 @@ export function fetchMembershipStatus(userEmail) {
 }
 
 export function uploadPaymentReceipt(userEmail, file) {
-  return postPaymentAction({ action: 'payment_receipt', userEmail, file })
+  return postPaymentAction({ action: 'payment_receipt', userEmail: (userEmail || '').trim(), file })
 }
 
 export async function checkAccountStatus(userEmail) {

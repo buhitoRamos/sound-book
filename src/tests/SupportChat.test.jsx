@@ -83,10 +83,47 @@ describe('SupportChat', () => {
         body: expect.any(FormData),
       }),
     )
-    const requestBody = fetch.mock.calls[0][1].body
+    const receiptCall = fetch.mock.calls.find(([, init]) => init?.body instanceof FormData)
+    const requestBody = receiptCall[1].body
     expect(requestBody.get('app')).toBe('sound-book')
     expect(requestBody.get('user_email')).toBe('user@example.test')
     expect(requestBody.get('file')).toBe(file)
+  })
+
+  it('still forwards the payment receipt when the account identifier is not an email', async () => {
+    fetch.mockResolvedValue({ ok: true, json: async () => ({ ok: true }) })
+    const { container } = render(
+      <SupportChat user={{ user: 'buho' }} open onOpen={vi.fn()} onClose={vi.fn()} />,
+    )
+    const file = new File(['receipt'], 'receipt.png', { type: 'image/png' })
+
+    fireEvent.change(container.querySelector('input[type="file"]'), {
+      target: { files: [file] },
+    })
+
+    expect(await screen.findByText(/el pago todavía no está confirmado/i)).toBeInTheDocument()
+    const receiptCall = fetch.mock.calls.find(([, init]) => init?.body instanceof FormData)
+    const requestBody = receiptCall[1].body
+    expect(requestBody.get('app')).toBe('sound-book')
+    expect(requestBody.get('file')).toBe(file)
+    expect(requestBody.get('user_email')).toBe('buho')
+  })
+
+  it('still forwards the payment receipt when no account identifier is available', async () => {
+    fetch.mockResolvedValue({ ok: true, json: async () => ({ ok: true }) })
+    const { container } = render(<SupportChat open onOpen={vi.fn()} onClose={vi.fn()} />)
+    const file = new File(['receipt'], 'receipt.pdf', { type: 'application/pdf' })
+
+    fireEvent.change(container.querySelector('input[type="file"]'), {
+      target: { files: [file] },
+    })
+
+    expect(await screen.findByText(/el pago todavía no está confirmado/i)).toBeInTheDocument()
+    const receiptCall = fetch.mock.calls.find(([, init]) => init?.body instanceof FormData)
+    const requestBody = receiptCall[1].body
+    expect(requestBody.get('app')).toBe('sound-book')
+    expect(requestBody.get('file')).toBe(file)
+    expect(requestBody.get('user_email')).toBeNull()
   })
 
   it('shows a clear error for HTTP failures and keeps the message available to retry', async () => {

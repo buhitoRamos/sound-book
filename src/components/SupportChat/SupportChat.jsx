@@ -84,10 +84,6 @@ export default function SupportChat({ user, open, onOpen, onClose }) {
     event.target.value = ''
     if (!file || sending) return
     const email = (userEmail || '').trim()
-    if (!email) {
-      setError('No pudimos identificar tu cuenta. Cerrá sesión, volvé a entrar con tu email y probá otra vez.')
-      return
-    }
 
     setError('')
     setSending(true)
@@ -179,13 +175,7 @@ export default function SupportChat({ user, open, onOpen, onClose }) {
             <button
               type="button"
               className="support-chat-attach"
-              onClick={() => {
-                if (!(userEmail || '').trim()) {
-                  setError('No pudimos identificar tu cuenta. Cerrá sesión, volvé a entrar con tu email y probá otra vez.')
-                  return
-                }
-                fileInputRef.current?.click()
-              }}
+              onClick={() => fileInputRef.current?.click()}
               disabled={sending}
               title="Adjuntar comprobante PDF, JPG o PNG"
               aria-label="Adjuntar comprobante"
