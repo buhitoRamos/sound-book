@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { sendSupportMessage, uploadPaymentReceipt, checkAccountStatus } from '../../lib/supportChat'
+import { sendSupportMessage, uploadPaymentReceipt, checkAccountStatus, pollAdminMessages } from '../../lib/supportChat'
 import './SupportChat.css'
 
 const SUSPENDED_NOTICE =
@@ -18,6 +18,34 @@ export default function SupportChat({ user, open, onOpen, onClose }) {
   useEffect(() => {
     if (open) inputRef.current?.focus()
   }, [open])
+
+  // Respuestas del admin (Martín responde por Telegram → llegan acá)
+  useEffect(() => {
+    let cancelled = false
+    const poll = async () => {
+      if (!open || !userEmail) return
+      try {
+        const data = await pollAdminMessages(userEmail)
+        if (cancelled || !Array.isArray(data?.messages) || data.messages.length === 0) return
+        setMessages((current) => {
+          const next = [...current]
+          for (const m of data.messages) {
+            if (next.some((x) => x.adminReply === m.id)) continue
+            next.push({ role: 'assistant', content: `👤 ${m.message}`, adminReply: m.id })
+          }
+          return next
+        })
+      } catch {
+        /* polling silencioso */
+      }
+    }
+    poll()
+    const timer = setInterval(poll, 15000)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+    }
+  }, [open, userEmail])
 
   // Cuenta suspendida: abrir el chat solo y mostrar el aviso fijo de pago
   useEffect(() => {

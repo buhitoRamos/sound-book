@@ -114,6 +114,10 @@ export function fetchMembershipStatus(userEmail) {
   return postPaymentAction({ action: 'membership_status', userEmail })
 }
 
+export function pollAdminMessages(userEmail) {
+  return postPaymentAction({ action: 'poll_admin', userEmail })
+}
+
 export function uploadPaymentReceipt(userEmail, file) {
   return postPaymentAction({ action: 'payment_receipt', userEmail: (userEmail || '').trim(), file })
 }
