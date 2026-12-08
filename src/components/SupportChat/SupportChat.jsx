@@ -5,6 +5,9 @@ import './SupportChat.css'
 const SUSPENDED_NOTICE =
   '⚠️ Tu cuenta está suspendida por falta de pago.\n\nPara reactivarla:\n1️⃣ Transferí el importe de tu plan al alias martin.g.lopez\n2️⃣ Adjuntá el comprobante acá mismo con el botón 📎\n\nEn cuanto lo verifique el administrador te reactivamos la cuenta. ¡Gracias! 🦉'
 
+const REACTIVATED_NOTICE =
+  '🎉 ¡Buenas noticias! Tu cuenta fue reactivada y ya está funcionando normalmente.\n\nSi tenés cualquier consulta o necesitás algo, escribinos acá. ¡Gracias por tu paciencia! 🦉'
+
 export default function SupportChat({ user, open, onOpen, onClose }) {
   const [messages, setMessages] = useState([])
   const [draft, setDraft] = useState('')
@@ -47,25 +50,29 @@ export default function SupportChat({ user, open, onOpen, onClose }) {
     }
   }, [open, userEmail])
 
-  // Cuenta suspendida: abrir el chat solo y mostrar el aviso fijo de pago
+  // Cuenta suspendida: abrir el chat solo y mostrar el aviso fijo de pago.
+  // Cuenta reactivada hace meno de 24h: banner de bienvenida con la buena noticia.
   useEffect(() => {
     let cancelled = false
     const check = async () => {
       try {
         if (!userEmail) return
-        let suspended = false
-        try {
-          const st = await checkAccountStatus(userEmail)
-          suspended = st === true || st?.suspended === true
-        } catch {
-          return
-        }
-        if (!cancelled && suspended) {
+        const st = await checkAccountStatus(userEmail)
+        if (cancelled) return
+        if (st?.suspended === true) {
           if (onOpen) onOpen()
           setMessages((current) => {
             if (current.some((m) => m.suspendedNotice)) return current
             return [...current, { role: 'assistant', content: SUSPENDED_NOTICE, suspendedNotice: true }]
           })
+        } else if (st?.reactivated_at) {
+          const ts = new Date(st.reactivated_at).getTime()
+          if (!Number.isNaN(ts) && Date.now() - ts < 24 * 60 * 60 * 1000) {
+            setMessages((current) => {
+              if (current.some((m) => m.reactivatedNotice)) return current
+              return [...current, { role: 'assistant', content: REACTIVATED_NOTICE, reactivatedNotice: true }]
+            })
+          }
         }
       } catch {
         /* sin conexión: no bloquear el chat */
